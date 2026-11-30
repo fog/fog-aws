@@ -24,24 +24,24 @@ module Fog
               region = options[:region] || ENV["AWS_REGION"] || ENV["AWS_DEFAULT_REGION"]
 
               if ENV["AWS_CONTAINER_CREDENTIALS_RELATIVE_URI"]
-                connection = options[:connection] || Excon.new(CONTAINER_CREDENTIALS_HOST)
+                connection = options[:connection] || credentials_connection(CONTAINER_CREDENTIALS_HOST, options)
                 credential_path = options[:credential_path] || ENV["AWS_CONTAINER_CREDENTIALS_RELATIVE_URI"]
                 role_data = connection.get(:path => credential_path, :idempotent => true, :expects => 200).body
                 session = Fog::JSON.decode(role_data)
 
                 if region.nil?
-                  connection = options[:metadata_connection] || Excon.new(INSTANCE_METADATA_HOST)
+                  connection = options[:metadata_connection] || credentials_connection(INSTANCE_METADATA_HOST, options)
                   token_header = fetch_credentials_token_header(connection, options[:disable_imds_v2])
                   region = connection.get(:path => INSTANCE_METADATA_AZ, :idempotent => true, :expects => 200, :headers => token_header).body[0..-2]
                 end
               elsif ENV["AWS_CONTAINER_CREDENTIALS_FULL_URI"]
-                connection = options[:connection] || Excon.new(ENV['AWS_CONTAINER_CREDENTIALS_FULL_URI'])
+                connection = options[:connection] || credentials_connection(ENV['AWS_CONTAINER_CREDENTIALS_FULL_URI'], options)
                 container_authorization_token = File.read(options[:aws_container_authorization_token_file] || ENV['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE'])
                 role_data = connection.get(:idempotent => true, :expects => 200, :headers => {'Authorization' => container_authorization_token}).body
                 session = Fog::JSON.decode(role_data)
 
                 if region.nil?
-                  connection = options[:metadata_connection] || Excon.new(INSTANCE_METADATA_HOST)
+                  connection = options[:metadata_connection] || credentials_connection(INSTANCE_METADATA_HOST, options)
                   token_header = fetch_credentials_token_header(connection, options[:disable_imds_v2])
                   region = connection.get(:path => INSTANCE_METADATA_AZ, :idempotent => true, :expects => 200, :headers => token_header).body[0..-2]
                 end
@@ -64,7 +64,7 @@ module Fog
                     "https://sts.amazonaws.com"
                   end
 
-                connection = options[:connection] || Excon.new(sts_endpoint, :query => params)
+                connection = options[:connection] || credentials_connection(sts_endpoint, options, :query => params)
                 document = Nokogiri::XML(connection.get(:idempotent => true, :expects => 200).body)
 
                 session = {
@@ -75,12 +75,12 @@ module Fog
                 }
 
                 if region.nil?
-                  connection = options[:metadata_connection] || Excon.new(INSTANCE_METADATA_HOST)
+                  connection = options[:metadata_connection] || credentials_connection(INSTANCE_METADATA_HOST, options)
                   token_header = fetch_credentials_token_header(connection, options[:disable_imds_v2])
                   region = connection.get(:path => INSTANCE_METADATA_AZ, :idempotent => true, :expects => 200, :headers => token_header).body[0..-2]
                 end
               else
-                connection = options[:connection] || Excon.new(INSTANCE_METADATA_HOST)
+                connection = options[:connection] || credentials_connection(INSTANCE_METADATA_HOST, options)
                 token_header = fetch_credentials_token_header(connection, options[:disable_imds_v2])
                 role_name = connection.get(:path => INSTANCE_METADATA_PATH, :idempotent => true, :expects => 200, :headers => token_header).body
                 role_data = connection.get(:path => INSTANCE_METADATA_PATH+role_name, :idempotent => true, :expects => 200, :headers => token_header).body
@@ -107,6 +107,14 @@ module Fog
           else
             super
           end
+        end
+
+        # Connection for credential requests. Uses the connect, read and write
+        # timeouts from :connection_options, so a stalled credentials endpoint
+        # fails as fast as other requests instead of using Excon's defaults.
+        def credentials_connection(url, options, params = {})
+          timeouts = (options[:connection_options] || {}).slice(:connect_timeout, :read_timeout, :write_timeout)
+          Excon.new(url, timeouts.merge(params))
         end
 
         def fetch_credentials_token_header(connection, disable_imds_v2)
@@ -152,7 +160,7 @@ module Fog
 
         def refresh_credentials
           if @use_iam_profile
-            new_credentials = service.fetch_credentials :use_iam_profile => @use_iam_profile, :region => @region
+            new_credentials = service.fetch_credentials :use_iam_profile => @use_iam_profile, :region => @region, :connection_options => @connection_options
             if new_credentials.any?
               setup_credentials new_credentials
               return true

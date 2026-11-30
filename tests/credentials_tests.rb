@@ -141,6 +141,22 @@ Shindo.tests('AWS | credentials', ['aws']) do
       ) { Fog::AWS::Compute.fetch_credentials(use_iam_profile: true) }
     end
 
+    tests('#fetch_credentials token based uses connection_options timeouts') do
+      seen = nil
+      Excon.stub({ method: :get, path: '/', idempotent: true }) do |params|
+        seen = params.values_at(:connect_timeout, :read_timeout, :write_timeout)
+        { status: 200, body: document }
+      end
+
+      Fog::AWS::Compute.fetch_credentials(
+        use_iam_profile: true,
+        connection_options: { connect_timeout: 5, read_timeout: 10, write_timeout: 15 }
+      )
+      Excon.unstub({ method: :get, path: '/', idempotent: true })
+
+      returns([5, 10, 15]) { seen }
+    end
+
     ENV['AWS_ROLE_SESSION_NAME'] = nil
 
     tests('#fetch_credentials token based without session name') do
@@ -273,6 +289,42 @@ Shindo.tests('AWS | credentials', ['aws']) do
       returns(expires_at + 20) { storage.instance_variable_get(:@aws_credentials_expire_at) }
     end
     Fog::Time.now = Time.now
+
+    credentials_path = '/latest/meta-data/iam/security-credentials/arole'
+    timeouts_seen = []
+    Excon.stub({ method: :get, path: credentials_path }) do |params|
+      timeouts_seen << params.values_at(:connect_timeout, :read_timeout, :write_timeout)
+      { status: 200, body: Fog::JSON.encode(credentials) }
+    end
+
+    tests('#fetch_credentials uses connection_options timeouts') do
+      timeouts_seen.clear
+      Fog::AWS::Compute.fetch_credentials(
+        use_iam_profile: true,
+        connection_options: { connect_timeout: 5, read_timeout: 10, write_timeout: 15, retry_limit: 2 }
+      )
+      returns([[5, 10, 15]]) { timeouts_seen }
+    end
+
+    tests('#fetch_credentials uses Excon timeouts without connection_options') do
+      timeouts_seen.clear
+      Fog::AWS::Compute.fetch_credentials(use_iam_profile: true)
+      returns([Excon.defaults.values_at(:connect_timeout, :read_timeout, :write_timeout)]) { timeouts_seen }
+    end
+
+    tests('#refresh_credentials uses connection_options timeouts') do
+      storage_with_timeouts = Fog::Storage.new(
+        :provider => 'AWS',
+        :region => 'us-east-1',
+        :use_iam_profile => true,
+        :connection_options => { connect_timeout: 5, read_timeout: 10, write_timeout: 15 })
+
+      timeouts_seen.clear
+      returns(true) { storage_with_timeouts.send(:refresh_credentials) }
+      returns([[5, 10, 15]]) { timeouts_seen }
+    end
+
+    Excon.unstub({ method: :get, path: credentials_path })
 
     compute = Fog::AWS::Compute.new(use_iam_profile: true)
 
