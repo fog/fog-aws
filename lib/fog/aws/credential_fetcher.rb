@@ -109,7 +109,7 @@ module Fog
           end
         end
 
-        # Connection for credential requests. Uses the connect, read and write
+        # Connection for credential requests. Uses the connect, read, and write
         # timeouts from :connection_options, so a stalled credentials endpoint
         # fails as fast as other requests instead of using Excon's defaults.
         def credentials_connection(url, options, params = {})
