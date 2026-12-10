@@ -330,9 +330,8 @@ module Fog
           "/#{escape(bucket_name.to_s)}#{path}"
         end
 
-        # NOTE: differs from Fog::AWS.escape by NOT escaping `/`
         def escape(string)
-          CGI.escapeURIComponent(string).gsub('%2F', '/')
+          Fog::AWS.escape(string).gsub('%2F', '/')
         end
 
         # Transforms things like bucket_name, object_name, region
