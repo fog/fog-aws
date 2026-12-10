@@ -1,4 +1,5 @@
 require 'base64'
+require 'cgi/escape'
 require 'fog/core'
 require 'fog/xml'
 require 'fog/json'
@@ -135,9 +136,7 @@ module Fog
     end
 
     def self.escape(string)
-      string.gsub(/([^a-zA-Z0-9_.\-~]+)/) {
-        "%" + $1.unpack("H2" * $1.bytesize).join("%").upcase
-      }
+      CGI.escapeURIComponent(string)
     end
 
     def self.signed_params_v4(params, headers, options={})

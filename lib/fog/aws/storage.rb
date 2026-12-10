@@ -323,18 +323,15 @@ module Fog
         end
 
         def object_to_path(object_name=nil)
-          '/' + escape(object_name.to_s).gsub('%2F','/')
+          '/' + escape(object_name.to_s)
         end
 
         def bucket_to_path(bucket_name, path=nil)
           "/#{escape(bucket_name.to_s)}#{path}"
         end
 
-        # NOTE: differs from Fog::AWS.escape by NOT escaping `/`
         def escape(string)
-          string.gsub(/([^a-zA-Z0-9_.\-~\/]+)/) {
-            "%" + $1.unpack("H2" * $1.bytesize).join("%").upcase
-          }
+          Fog::AWS.escape(string).gsub('%2F', '/')
         end
 
         # Transforms things like bucket_name, object_name, region
