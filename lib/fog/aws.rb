@@ -1,5 +1,5 @@
 require 'base64'
-require 'cgi'
+require 'cgi/escape'
 require 'fog/core'
 require 'fog/xml'
 require 'fog/json'
@@ -135,17 +135,8 @@ module Fog
       params
     end
 
-    ESCAPED_BYTES = Hash[(0..255).map { |byte| [byte.chr, format("%%%02X", byte)] }].freeze
-    private_constant :ESCAPED_BYTES
-
-    if CGI.respond_to?(:escapeURIComponent)
-      def self.escape(string)
-        CGI.escapeURIComponent(string)
-      end
-    else
-      def self.escape(string)
-        string.b.gsub(/[^a-zA-Z0-9_.\-~]/n, ESCAPED_BYTES).force_encoding(string.encoding)
-      end
+    def self.escape(string)
+      CGI.escapeURIComponent(string)
     end
 
     def self.signed_params_v4(params, headers, options={})

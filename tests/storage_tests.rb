@@ -4,6 +4,10 @@ Shindo.tests('AWS Storage | escape', ['aws']) do
   tests('Keys can contain a hierarchical prefix which should not be escaped') do
     returns(Fog::AWS::Storage.new.send(:escape, 'key/with/prefix')) { 'key/with/prefix' }
   end
+
+  tests('Other reserved characters are escaped per byte') do
+    returns('a%20b~%2B%3D/%C3%A6%F0%9F%98%80') { Fog::AWS::Storage.new.send(:escape, "a b~+=/æ\u{1F600}") }
+  end
 end
 
 Shindo.tests('AWS Storage | Host header', ['aws']) do
