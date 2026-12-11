@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased](https://github.com/fog/fog-aws/tree/HEAD)
+
+[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.6...HEAD)
+
+- Raise required\_ruby\_version to >= 3.3, which drops support for Ruby older than 3.3 (costajohnt)
+
 ## [v3.33.6](https://github.com/fog/fog-aws/tree/v3.33.6) (2026-12-11)
 
 [Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.5...v3.33.6)
