@@ -1,12 +1,30 @@
 # Changelog
 
+## [v3.33.6](https://github.com/fog/fog-aws/tree/v3.33.6) (2026-12-11)
+
+[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.5...v3.33.6)
+
+**Merged pull requests:**
+
+- perf(aws): allocate less in `Fog::AWS.escape` [\#774](https://github.com/fog/fog-aws/pull/774) ([SimenB](https://github.com/SimenB))
+- Apply connection\_options timeouts to credential requests [\#773](https://github.com/fog/fog-aws/pull/773) ([stanhu](https://github.com/stanhu))
+- Update rubyzip requirement from ~> 3.6.0 to ~> 3.7.0 [\#772](https://github.com/fog/fog-aws/pull/772) ([dependabot](https://github.com/apps/dependabot))
+- Add enable\_put\_object\_content\_md5 option for PutObject requests [\#771](https://github.com/fog/fog-aws/pull/771) ([lyn1dev](https://github.com/lyn1dev))
+- Fix Route 53 hosted zone parsers picking up nested Features names [\#770](https://github.com/fog/fog-aws/pull/770) ([geemus](https://github.com/geemus))
+- Keep CloudFront distribution ETag current after updates [\#768](https://github.com/fog/fog-aws/pull/768) ([costajohnt](https://github.com/costajohnt))
+- Fix IAM list\_policy\_versions pagination fields [\#767](https://github.com/fog/fog-aws/pull/767) ([costajohnt](https://github.com/costajohnt))
+- Fix SimpleDB get\_attributes AttributeName params [\#766](https://github.com/fog/fog-aws/pull/766) ([costajohnt](https://github.com/costajohnt))
+- Fix RDS cluster Status being overwritten by VPC security group Status [\#765](https://github.com/fog/fog-aws/pull/765) ([costajohnt](https://github.com/costajohnt))
+
 ## [v3.33.5](https://github.com/fog/fog-aws/tree/v3.33.5) (2026-10-30)
+
+[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.4...v3.33.5)
 
 - Fetch IAM profile credentials in ECS \#764 (plribeiro3000)
 
 ## [v3.33.4](https://github.com/fog/fog-aws/tree/v3.33.4) (2026-09-28)
 
-[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.0...v3.33.1)
+[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.3...v3.33.4)
 
 - drop codeclimate test reporter, which forced ancient simplecov and broke ci (geemus)
 
@@ -19,7 +37,7 @@
 
 ## [v3.33.3](https://github.com/fog/fog-aws/tree/v3.33.3) (2026-08-28)
 
-[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.0...v3.33.1)
+[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.2...v3.33.3)
 
 **Merged pull requests:**
 
@@ -35,7 +53,7 @@
 
 ## [v3.33.2](https://github.com/fog/fog-aws/tree/v3.33.2) (2026-04-20)
 
-[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.0...v3.33.1)
+[Full Changelog](https://github.com/fog/fog-aws/compare/v3.33.1...v3.33.2)
 
 **Merged pull requests:**
 
