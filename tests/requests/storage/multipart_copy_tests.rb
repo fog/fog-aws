@@ -78,6 +78,32 @@ Shindo.tests('Fog::Storage[:aws] | copy requests', ["aws"]) do
     test("copied is the same") { copied.body == file.body }
   end
 
+  tests('splits an object into ranges no larger than the chunk size') do
+    max = Fog::AWS::Storage::MAX_SINGLE_PUT_SIZE
+
+    def copy_ranges(content_length, chunk_size)
+      file = @directory.files.new(:key => 'an_object', :content_length => content_length)
+      file.multipart_chunk_size = chunk_size
+      file.send(:create_part_list, {}).map { |part| part.upload_options['x-amz-copy-source-range'] }
+    end
+
+    tests('exactly one chunk').returns(["bytes=0-#{max - 1}"]) do
+      copy_ranges(max, max)
+    end
+
+    tests('one byte over a chunk').returns(["bytes=0-#{max - 1}", "bytes=#{max}-#{max}"]) do
+      copy_ranges(max + 1, max)
+    end
+
+    tests('two and a half chunks').returns([
+      "bytes=0-#{max - 1}",
+      "bytes=#{max}-#{2 * max - 1}",
+      "bytes=#{2 * max}-#{2 * max + max / 2 - 1}"
+    ]) do
+      copy_ranges(2 * max + max / 2, max)
+    end
+  end
+
   tests('takes the concurrency from the connection') do
     def storage_with(options)
       Fog::Storage.new({
