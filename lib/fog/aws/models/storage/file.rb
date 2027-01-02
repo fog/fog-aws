@@ -425,7 +425,7 @@ module Fog
 
           while current_pos < self.content_length do
             start_pos = current_pos
-            end_pos = [current_pos + self.multipart_chunk_size, self.content_length - 1].min
+            end_pos = [current_pos + self.multipart_chunk_size, self.content_length].min - 1
             range = "bytes=#{start_pos}-#{end_pos}"
             part_options = upload_part_options.dup
             part_options['x-amz-copy-source-range'] = range
